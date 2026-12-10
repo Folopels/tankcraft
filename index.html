@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>TankCraft</title>
+<style>
+@font-face{font-family:px;src:local('Courier New')}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fb2ff;font:bold 14px px,monospace;color:#fff;text-shadow:2px 2px #3f3f3f;touch-action:none;user-select:none}
+canvas{display:block}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));overflow-x:auto;background:rgba(0,0,0,.45)}
+.btn{flex:0 0 auto;min-width:64px;padding:6px;text-align:center;background:url(textures/ui/button.png);background-size:100% 100%;image-rendering:pixelated;border:2px solid #000;cursor:pointer}
+.btn img{width:32px;height:32px;image-rendering:pixelated;display:block;margin:0 auto 4px}
+.btn.on{outline:3px solid #fff}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:6px;justify-content:space-between;align-items:flex-start}
+#msg{padding:4px}
+#tbar{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:rgba(0,0,0,.3);display:none}
+.slot{flex:0 0 44px;height:44px;border:2px solid #000;background:#e8e8e8 center/cover;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;font-size:11px;color:#333;text-shadow:none;cursor:pointer}
+.slot.empty{background:rgba(255,255,255,.15);border:2px dashed #fff;color:#fff;font-size:22px}
+#sel{position:fixed;left:8px;bottom:170px;display:none;flex-direction:column;gap:4px}
+#pad{position:fixed;right:12px;bottom:170px;display:none;grid-template-columns:repeat(3,52px);gap:4px}
+#pad .btn{min-width:0;font-size:20px}
+</style></head><body>
+<div id="top"><div id="msg">Pick a part, then tap to place it</div>
+<div style="display:flex;gap:6px"><div class="btn" id="del">Remove</div><div class="btn" id="drive">Drive</div><div class="btn" id="clear">Clear</div></div></div>
+<div id="tbar"></div>
+<div id="bar"></div>
+<div id="sel"><div id="selname"></div><div class="btn" id="texbtn">Textures</div><div class="btn" id="rm">Remove</div></div>
+
+<div id="pad"><span></span><div class="btn" data-k="f">▲</div><span></span><div class="btn" data-k="l">◀</div><div class="btn" data-k="b">▼</div><div class="btn" data-k="r">▶</div></div>
+<script src="lib/three.min.js"></script>
+<script>if(!window.THREE)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="game.js"></script>
+</body></html>
