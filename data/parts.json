@@ -1,5 +1,5 @@
 {
- "gridSize": 12,
+ "gridSize": 64,
  "parts": [
   {
    "id": "hull",
@@ -12,7 +12,8 @@
    ],
    "weight": 4,
    "shape": "hull",
-   "color": "#6f8a52"
+   "color": "#6f8a52",
+   "shade": 1
   },
   {
    "id": "track",
@@ -26,7 +27,8 @@
    "weight": 2,
    "drives": true,
    "shape": "track",
-   "color": "#4a4a4a"
+   "color": "#4a4a4a",
+   "keepColor": true
   },
   {
    "id": "wheel",
@@ -40,7 +42,8 @@
    "weight": 1,
    "drives": true,
    "shape": "wheel",
-   "color": "#3d3d3d"
+   "color": "#3d3d3d",
+   "keepColor": true
   },
   {
    "id": "armor",
@@ -53,7 +56,8 @@
    ],
    "weight": 2,
    "shape": "wedge",
-   "color": "#8a9478"
+   "color": "#8a9478",
+   "shade": 1.12
   },
   {
    "id": "engine",
@@ -67,7 +71,8 @@
    "weight": 2,
    "power": 6,
    "shape": "box",
-   "color": "#9c5a3c"
+   "color": "#9c5a3c",
+   "keepColor": true
   },
   {
    "id": "turret",
@@ -81,7 +86,27 @@
    "weight": 3,
    "shape": "turret",
    "color": "#7a9660",
-   "max": 1
+   "max": 1,
+   "group": "turret",
+   "shade": 1.08
+  },
+  {
+   "id": "turret01",
+   "name": "TuRrEt-01",
+   "texture": "textures/parts/turret01.png",
+   "model": "models/turret01.obj",
+   "size": [
+    2,
+    1,
+    2
+   ],
+   "weight": 3,
+   "shape": "model",
+   "color": "#6d8f5a",
+   "group": "turret",
+   "max": 1,
+   "shade": 1.04,
+   "price": 50
   },
   {
    "id": "barrel",
@@ -94,7 +119,8 @@
    ],
    "weight": 1,
    "shape": "barrel",
-   "color": "#5a5a5a"
+   "color": "#5a5a5a",
+   "keepColor": true
   }
  ],
  "world": {
@@ -133,5 +159,48 @@
    "name": "Camo 6",
    "file": "textures/camo/camo6.png"
   }
- ]
+ ],
+ "buildings": [
+  {
+   "x": -13,
+   "z": -13,
+   "w": 8,
+   "d": 6,
+   "h": 4
+  },
+  {
+   "x": 10,
+   "z": -22,
+   "w": 6,
+   "d": 6,
+   "h": 3
+  },
+  {
+   "x": -24,
+   "z": 12,
+   "w": 10,
+   "d": 6,
+   "h": 4
+  },
+  {
+   "x": 14,
+   "z": 16,
+   "w": 6,
+   "d": 8,
+   "h": 5
+  },
+  {
+   "x": -4,
+   "z": 24,
+   "w": 6,
+   "d": 5,
+   "h": 3
+  }
+ ],
+ "enemies": 6,
+ "themes": {
+  "green": "#6f8a52",
+  "gray": "#7b7f83"
+ },
+ "coinsPerKill": 10
 }
