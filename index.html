@@ -18,6 +18,12 @@ canvas{display:block}
 #settings{position:fixed;top:calc(60px + env(safe-area-inset-top));right:8px;display:none;flex-direction:column;gap:6px;padding:10px;background:rgba(0,0,0,.6);border:2px solid #000}
 #sel{position:fixed;left:8px;bottom:170px;display:none;flex-direction:column;gap:4px}
 #fire{position:fixed;left:16px;bottom:20px;display:none;min-width:0;width:76px;height:76px;line-height:64px;border-radius:50%;background:#b8342a;font-size:16px}
+.sens{font-size:13px;text-align:center}.sens input{width:170px}
+#tools{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;padding:8px;background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.03)),rgba(0,0,0,.88);border:1px solid rgba(255,255,255,.22);border-radius:10px}
+.tool{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);cursor:pointer}
+.tool.on{background:rgba(255,255,255,.28);border-color:#fff}
+#mpad{position:fixed;right:76px;bottom:170px;display:none;grid-template-columns:repeat(4,48px);gap:4px}
+#mpad .btn{min-width:0;font-size:15px;padding:8px 0}
 #coins{padding:0 4px;font-size:13px}
 .btn.locked{filter:grayscale(.7) brightness(.75)}
 .btn .price{display:block;font-size:11px}
@@ -39,8 +45,10 @@ canvas{display:block}
 #pad .btn{min-width:0;font-size:20px}
 </style></head><body>
 <div id="top"><div><div id="msg">Pick a part, then tap to place it</div><div id="coins">🪙 0</div></div>
-<div style="display:flex;gap:6px"><div class="btn" id="del">Remove</div><div class="btn" id="view" style="display:none">View: Outside</div><div class="btn" id="drive">Drive</div><div class="btn" id="clear">Clear</div><div class="btn" id="set">Settings</div><div class="btn" id="tomenu">Menu</div></div></div>
-<div id="settings"><div>Settings</div><div class="btn" id="gfx">Graphics</div><div style="font-size:11px;max-width:180px">Fancy adds shadows and reflections. Potato is faster on older phones.</div></div>
+<div style="display:flex;gap:6px"><div class="btn" id="del">Remove</div><div class="btn" id="view" style="display:none">View: Outside</div><div class="btn" id="drive">Battle</div><div class="btn" id="clear">Clear</div><div class="btn" id="set">Settings</div><div class="btn" id="tomenu">Menu</div></div></div>
+<div id="settings"><div>Settings</div><div class="btn" id="gfx">Graphics</div><label class="sens">Sensitivity <span class="sensval">1.0</span><br><input type="range" min="0.3" max="3" step="0.1" value="1" class="sensrange"></label><div style="font-size:11px;max-width:180px">Potato is fastest. Fancy adds shadows and reflections. Synthetic adds sharper shadows, live reflections and cinematic light (needs a strong phone).</div></div>
+<div id="tools"><div id="trot" class="tool" title="Rotate"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></div><div id="tmove" class="tool" title="Move"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></div></div>
+<div id="mpad"><span></span><div class="btn" data-d="f">▲</div><span></span><div class="btn" data-d="u">Up</div><div class="btn" data-d="l">◀</div><div class="btn" data-d="b">▼</div><div class="btn" data-d="r">▶</div><div class="btn" data-d="d">Down</div></div>
 <div id="tbar"></div>
 <div id="bar"></div>
 <div id="sel"><div id="selname"></div><div class="btn" id="texbtn">Textures</div><div class="btn" id="rm">Remove</div></div>
@@ -51,16 +59,19 @@ canvas{display:block}
  <h1>TankCraft</h1>
  <div class="mbox" id="mmain"><div class="btn" id="play">Play</div><div class="btn" id="mset">Settings</div><div class="btn" id="minfo">Info</div></div>
  <div class="mbox" id="mcolor" hidden><div class="note">Choose your army color. Your hulls, armor and turrets will use it from now on.</div><div class="btn" id="cgreen" style="background:#5d7a43">Green</div><div class="btn" id="cgray" style="background:#6d7175">Gray</div></div>
- <div class="mbox" id="msettings" hidden><div class="btn" id="gfx2">Graphics</div><div class="note">Fancy adds shadows and reflections. Potato is faster on older phones.</div><div class="btn back">Back</div></div>
+ <div class="mbox" id="mmode" hidden><div class="note" id="modenote">Choose a mode.</div><div class="btn" id="arcade">Arcade</div><div class="btn" id="versus">Versus</div><div class="btn locked" id="wip">WIP</div><div class="btn back">Back</div></div>
+ <div class="mbox" id="mvs" hidden><div class="note" id="vsnote" style="white-space:pre-line"></div><div class="btn" id="vshost">Host a room</div><div class="btn" id="vsgo" hidden>Continue to garage</div><input id="vscode" maxlength="4" placeholder="CODE" style="width:120px;padding:10px;font:bold 20px monospace;text-align:center;text-transform:uppercase"><div class="btn" id="vsjoin">Join</div><div class="btn back">Back</div></div>
+ <div class="mbox" id="msettings" hidden><div class="btn" id="gfx2">Graphics</div><label class="sens">Sensitivity <span class="sensval">1.0</span><br><input type="range" min="0.3" max="3" step="0.1" value="1" class="sensrange"></label><div class="note">Potato is fastest. Fancy adds shadows and reflections. Synthetic adds sharper shadows, live reflections and cinematic light (needs a strong phone).</div><div class="btn back">Back</div></div>
  <div class="mbox" id="minfobox" hidden><div class="note">
-  <b>Build</b><br>Tap a part in the bottom bar, then tap the grass to place it. Tap a placed part to select it: red, green and blue arrows move it, the yellow ring rotates it. Textures paints it, Remove deletes parts. Only one turret is allowed (Turret or TuRrEt-01), and it’s optional.<br><br>
-  <b>Drive</b><br>You need an engine plus tracks or wheels. View switches between the outside camera behind your tank (drag the screen to look around) and the sniper view inside your barrel with a crosshair. Use the arrow pad to drive and FIRE to shoot. Shots come out of every barrel’s tip, so you need at least one barrel to fire.<br><br>
-  <b>Battle</b><br>Red enemy tanks roam the map and fire when you’re close. You get 5 HP plus 2 for every Armor block. Enemies take 3 hits and come back later. Use the buildings and trees for cover.<br><br><b>Coins</b><br>Every enemy you destroy gives you coins. Parts with a lock and a gray tint, like TuRrEt-01, cost coins. Tap a locked part twice to unlock it for good.
+  <b>Garage</b><br>Arcade starts in your garage, a small private map where you build. Press Battle to send your tank to the big map. It loads automatically, and the garage remembers your tank.<br><br><b>Build</b><br>Tap a part in the bottom bar, then tap the grass to place it. Tap a placed part to select it. The side bar has two tools, tap one to switch it on and tap again to switch it off: Rotate (tap a part to turn it 90°) and Move (buttons move the selected part, with Up and Down for height). Textures paints it, Remove deletes parts. Only one turret is allowed (Turret or TuRrEt-01), and it’s optional.<br><br>
+  <b>Battle</b><br>You need an engine plus tracks or wheels to deploy. Garage brings you back. Drag the screen to look around: your turret and its barrels turn to follow the camera, like in WoT Blitz. ◀ ▶ turn the hull. View switches between the outside camera behind your turret and the sniper view inside your barrel with a crosshair. Use the arrow pad to drive and FIRE to shoot. Shots come out of every barrel’s tip, so you need at least one barrel to fire.<br><br>
+  <b>Versus</b><br>Pick Versus after Play. One player hosts a room and shares the 4-letter code, the others join with it. Everyone builds in their own garage, presses Battle, and fights the other players on the same map. Needs internet.<br><br><b>Arena</b><br>Red enemy tanks roam the map and fire when you’re close. You get 5 HP plus 2 for every Armor block. Enemies take 3 hits and come back later. Use the buildings and trees for cover.<br><br><b>Coins</b><br>Every enemy you destroy gives you coins. Parts with a lock and a gray tint, like TuRrEt-01, cost coins. Tap a locked part twice to unlock it for good.
  </div><div class="btn back">Back</div></div>
 </div>
 <div id="rotate"><div>Turn your phone sideways</div><div class="btn" id="anyway">Play anyway</div></div>
 <div id="pad"><span></span><div class="btn" data-k="f">▲</div><span></span><div class="btn" data-k="l">◀</div><div class="btn" data-k="b">▼</div><div class="btn" data-k="r">▶</div></div>
 <script src="lib/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="game.js"></script>
 </body></html>
