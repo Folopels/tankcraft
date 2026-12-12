@@ -1,5 +1,5 @@
 {
- "gridSize": 64,
+ "gridSize": 128,
  "parts": [
   {
    "id": "hull",
@@ -26,9 +26,12 @@
    ],
    "weight": 2,
    "drives": true,
-   "shape": "track",
+   "shape": "model",
    "color": "#4a4a4a",
-   "keepColor": true
+   "keepColor": true,
+   "model": "models/track.obj",
+   "rotY": 1,
+   "free": true
   },
   {
    "id": "wheel",
@@ -195,12 +198,70 @@
    "w": 6,
    "d": 5,
    "h": 3
+  },
+  {
+   "x": 30,
+   "z": -40,
+   "w": 8,
+   "d": 6,
+   "h": 4
+  },
+  {
+   "x": -45,
+   "z": -30,
+   "w": 6,
+   "d": 8,
+   "h": 5
+  },
+  {
+   "x": 40,
+   "z": 30,
+   "w": 10,
+   "d": 6,
+   "h": 4
+  },
+  {
+   "x": -40,
+   "z": 40,
+   "w": 6,
+   "d": 6,
+   "h": 3
+  },
+  {
+   "x": 0,
+   "z": -50,
+   "w": 8,
+   "d": 8,
+   "h": 5
+  },
+  {
+   "x": 50,
+   "z": -5,
+   "w": 6,
+   "d": 6,
+   "h": 4
+  },
+  {
+   "x": -55,
+   "z": 5,
+   "w": 8,
+   "d": 6,
+   "h": 4
+  },
+  {
+   "x": 15,
+   "z": 50,
+   "w": 6,
+   "d": 8,
+   "h": 3
   }
  ],
- "enemies": 6,
+ "enemies": 10,
  "themes": {
   "green": "#6f8a52",
   "gray": "#7b7f83"
  },
- "coinsPerKill": 10
+ "coinsPerKill": 10,
+ "trees": 160,
+ "rocks": 110
 }
