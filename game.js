@@ -1,3 +1,4 @@
+const GAME_VERSION = '2.0';   // shown in the menu; players in a Versus room must run the same version
 // TankCraft – tap-to-build low-poly tank builder. Parts come from data/parts.json.
 let DATA, PARTS = {}, MATS = {}, sel = null, active = null, mode = 'build', keys = {}, down = null;
 const $ = id => document.getElementById(id), msg = t => $('msg').textContent = t;
@@ -78,10 +79,12 @@ function fitModel(src, w, h, d, def) {
   } else g.scale(w * .98 / (s.x || 1), h * .98 / (s.y || 1), d * .98 / (s.z || 1));
   g.computeVertexNormals(); return g;
 }
+let modelFail = false;
 function loadModels() {
   const src = window.MODEL_SRC || {};
   return Promise.all(DATA.parts.filter(p => p.model).map(p =>
-    (src[p.model] ? Promise.resolve(src[p.model]) : fetch(p.model).then(r => r.text())).then(t => MODELS[p.id] = parseOBJ(t))));
+    (src[p.model] ? Promise.resolve(src[p.model]) : fetch(p.model + '?v=' + GAME_VERSION).then(r => { if (!r.ok) throw 0; return r.text(); }))
+      .then(t => MODELS[p.id] = parseOBJ(t)).catch(() => { modelFail = true; })));
 }
 function geo(def) {
   const [w, h, d] = def.size;
@@ -243,7 +246,8 @@ function onNet(d, c) {
   if (net.host) netSend(d, c);   // the host passes everything on to the other players
   const id = d.id; if (!id || id === net.me) return;
   c.ids = c.ids || new Set(); c.ids.add(id);
-  if (d.t === 'tank') { const known = !!net.remotes[id]; makeRemote(id, d.parts); if (!known && world === 'arena') netSend(myTankMsg()); }
+  if (d.t === 'ver') { if (d.v !== GAME_VERSION || d.sig !== ARENA_WALLS.length) { net.warn = true; msg(`Other player runs version ${d.v}, you run ${GAME_VERSION}. Update and refresh both phones so the maps match.`); } }
+  else if (d.t === 'tank') { const known = !!net.remotes[id]; makeRemote(id, d.parts); if (!known && world === 'arena') netSend(myTankMsg()); }
   else if (d.t === 's' && net.remotes[id]) {
     const r = net.remotes[id], u = r.userData; Object.assign(u.tg, { x: d.x, z: d.z, ry: d.ry, ty: d.ty, hp: d.hp, mhp: d.mhp });
     if (u.fresh) { u.fresh = false; r.position.set(d.x, 0, d.z); r.rotation.y = d.ry; }
@@ -260,7 +264,8 @@ function addConn(c) {
     if (net.host) (c.ids || []).forEach(id => { removeRemote(id); netSend({ t: 'x', id }); }); else Object.keys(net.remotes).forEach(removeRemote);
     if (world === 'arena') msg('A player left');
   });
-  if (world === 'arena') c.send(myTankMsg());
+  const hello = () => { c.send({ t: 'ver', id: net.me, v: GAME_VERSION, sig: ARENA_WALLS.length }); if (world === 'arena') c.send(myTankMsg()); };
+  c.open ? hello() : c.on('open', hello);
 }
 const vsNote = t => $('vsnote').textContent = t;
 const newPeer = id => new Promise((res, rej) => {
@@ -623,7 +628,7 @@ const redMat = new THREE.MeshPhongMaterial({ color: 0xc0392b, flatShading: true,
 const darkMat = new THREE.MeshPhongMaterial({ color: 0x333333, flatShading: true });
 const shellGeo = new THREE.SphereGeometry(.15, 6, 4), shellMat = new THREE.MeshBasicMaterial({ color: 0xffdd55 });
 const boxOf = o => new THREE.Box3().setFromObject(o).expandByScalar(-.05);
-const hud = () => msg(`HP ${hp} · Kills ${kills} · Coins ${coins}` + (net.on ? ` · Players ${1 + Object.keys(net.remotes).length}` : ''));
+const hud = () => msg(`HP ${hp} · Kills ${kills} · Coins ${coins}` + (net.on ? ` · Players ${1 + Object.keys(net.remotes).length}` + (net.warn ? ' · VERSION MISMATCH' : '') : ''));
 function blocked(o, others) {
   const b = boxOf(o), L = SIZE / 2;
   return b.min.x < -L || b.max.x > L || b.min.z < -L || b.max.z > L || WALLS.some(w => w.intersectsBox(b)) || others.some(x => x.intersectsBox(b));
@@ -743,8 +748,8 @@ function goLandscape() {
 addEventListener('pointerdown', function once() { removeEventListener('pointerdown', once); goLandscape(); });
 $('anyway').onclick = () => $('rotate').classList.add('off');
 
-function start() { loadModels().catch(() => {}).then(start2); }
+function start() { loadModels().then(start2); }
 function start2() {
-  SIZE = DATA.gridSize; gfx = ['potato', 'fancy', 'synthetic'].includes(store.get('gfx')) ? store.get('gfx') : 'potato'; buildWorld(); buildBar(); applyTheme(); showCoins(); buildTexBar(); buildGarage(); for (let i = 0; i < (DATA.enemies || 3); i++) makeEnemy(); applyGfx(); loadTank(); world = 'garage'; setWorld(); stats(); loop(); }
-fetch('data/parts.json').then(r => r.json()).then(d => { DATA = d; start(); })
+  SIZE = DATA.gridSize; gfx = ['potato', 'fancy', 'synthetic'].includes(store.get('gfx')) ? store.get('gfx') : 'potato'; buildWorld(); buildBar(); applyTheme(); showCoins(); buildTexBar(); buildGarage(); for (let i = 0; i < (DATA.enemies || 3); i++) makeEnemy(); applyGfx(); loadTank(); world = 'garage'; setWorld(); stats(); $('ver').textContent = 'v' + GAME_VERSION; if (modelFail) msg('A model file did not load, so basic shapes are used. Re-upload the models folder and refresh.'); loop(); }
+fetch('data/parts.json?v=' + GAME_VERSION).then(r => r.json()).then(d => { DATA = d; start(); })
   .catch(() => msg('Could not load data/parts.json. Open through a local server or the APK.'));
